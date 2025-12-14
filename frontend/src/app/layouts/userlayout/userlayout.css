@@ -1,0 +1,15 @@
+.layout {
+  display: flex;
+}
+/* Default main content when sidebar is expanded */
+.main-content {
+  flex: 1 !important; /* take remaining space */
+  margin-left: 75px; /* match expanded sidebar width */
+  padding: 1px;
+  transition: margin-left 0.3s ease;
+}
+
+/* When sidebar is collapsed */
+.sidebar.collapsed ~ .main-content {
+  margin-left: 165px; /* match collapsed sidebar width */
+}

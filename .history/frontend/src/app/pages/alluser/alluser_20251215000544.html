@@ -1,0 +1,162 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1 class="company-name">ISG</h1>
+    </div>
+
+    <div class="header-right">
+      <div class="user-profile">
+        <fa-icon [icon]="['fas', 'user-circle']" class="user-icon"></fa-icon>
+        <span class="username">{{ username }}</span>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <fa-icon [icon]="['fas', 'sign-out-alt']"></fa-icon>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    <h2>Registered Users</h2>
+
+    <!-- Table view (hidden on very small screens) -->
+    <div class="table-wrap" *ngIf="isLoading" aria-label="Registered users table">
+      <table class="user-table" [class.blurred]="showModal">
+        <thead>
+          <tr>
+            <th class="col-id">ID</th>
+            <th class="col-username">Username</th>
+            <th class="col-name">Name</th>
+            <th class="col-role">Role</th>
+            <th class="col-city">City</th>
+            <th class="col-state">State</th>
+            <th class="col-active">Active</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- Skeleton rows when loading -->
+          <tr *ngIf="isLoading">
+            <td colspan="8">
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+              <div class="skeleton-row"></div>
+            </td>
+          </tr>
+
+          <!-- Data rows -->
+          <tr *ngFor="let user of users; trackBy: trackById">
+            <td class="col-id">{{ user.id }}</td>
+            <td class="col-username">{{ user.username }}</td>
+            <td class="col-name">{{ user.firstName }} {{ user.lastName }}</td>
+            <td class="col-role">
+              <span class="role" [class.admin]="user.role === 'ADMIN'">{{ user.role }}</span>
+            </td>
+            <td class="col-city">{{ user.city }}</td>
+            <td class="col-state">{{ user.state }}</td>
+
+            <!-- Active Toggle -->
+            <td class="col-active">
+              <label class="switch">
+                <input type="checkbox" [checked]="user.active" (change)="toggleActive(user)" />
+                <span class="slider"></span>
+              </label>
+            </td>
+
+            <!-- Actions -->
+            <td class="actions col-actions">
+              <button class="btn view" (click)="viewUser(user)">View</button>
+              <button
+                class="btn delete"
+                *ngIf="user.role !== 'ADMIN'"
+                (click)="deleteUser(user.id)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+          <!-- Empty state -->
+          <tr *ngIf="!isLoading && users.length === 0">
+            <td colspan="8" class="empty-state">No users found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card list (shown on very small screens) -->
+    <div
+      class="cards"
+      *ngIf="isLoading"
+      aria-label="Registered users cards"
+      [class.blurred]="showModal"
+    >
+      <div class="card" *ngFor="let user of users; trackBy: trackById">
+        <div class="card-title">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="card-meta">@{{ user.username }}</div>
+        <div class="card-meta">Role: {{ user.role }}</div>
+        <div class="card-meta">
+          Location: {{ user.city }}{{ user.state ? ', ' + user.state : '' }}
+        </div>
+        <div class="actions" style="margin-top: 8px">
+          <button class="btn view" (click)="viewUser(user)">View</button>
+          <button class="btn delete" *ngIf="user.role !== 'ADMIN'" (click)="deleteUser(user.id)">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>User Details</h3>
+      <button class="close-btn" (click)="closeModal()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" *ngIf="selectedUser as u">
+      <div class="detail-row">
+        <strong>ID:</strong><span>{{ u.id }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>User ID:</strong><span>{{ u.userId }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Username:</strong><span>{{ u.username }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Name:</strong><span>{{ u.firstName }} {{ u.lastName }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Date of Birth:</strong><span>{{ u.dob }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Pincode:</strong><span>{{ u.pincode }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Address 1:</strong><span>{{ u.address1 }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Address 2:</strong><span>{{ u.address2 || '—' }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>City:</strong><span>{{ u.city }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>State:</strong><span>{{ u.state }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Role:</strong><span>{{ u.role }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Active:</strong><span>{{ u.active ? 'Yes' : 'No' }}</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn view" (click)="closeModal()">Close</button>
+    </div>
+  </div>
+</div>

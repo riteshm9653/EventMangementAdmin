@@ -1,0 +1,26 @@
+<p>alluser works!</p>
+<h2>All Registered Users</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Username</th>
+      <th>Role</th>
+      <th>Pincode</th>
+      <th>City</th>
+      <th>State</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let user of users">
+      <td>{{ user.id }}</td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.role }}</td>
+      <td>{{ user.pincode }}</td>
+      <td>{{ user.city }}</td>
+      <td>{{ user.state }}</td>
+    </tr>
+  </tbody>
+</table>

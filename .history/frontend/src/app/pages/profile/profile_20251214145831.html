@@ -1,0 +1,128 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-right">
+      <div class="user-profile">
+        <fa-icon [icon]="['fas', 'user-circle']" class="user-icon" aria-hidden="true"></fa-icon>
+
+        <div class="user-info">
+          <span class="username">{{ username }}</span>
+          <small class="user-role">{{ role || 'User' }}</small>
+        </div>
+      </div>
+
+      <button class="logout-btn" type="button" (click)="logout()">
+        <fa-icon [icon]="['fas', 'sign-out-alt']"></fa-icon>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Profile Section -->
+  <div class="profile-wrapper">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="header-title">
+          <h2>Personal Information</h2>
+          <p class="subtitle">Manage your account details securely</p>
+        </div>
+
+        <div class="profile-actions">
+          <!-- Edit -->
+          <button *ngIf="!isEditing" type="button" class="btn edit-btn" (click)="enableEdit()">
+            <fa-icon [icon]="['fas', 'edit']"></fa-icon>
+            Edit Profile
+          </button>
+
+          <!-- Cancel -->
+          <button *ngIf="isEditing" type="button" class="btn cancel-btn" (click)="cancelEdit()">
+            <fa-icon [icon]="['fas', 'times']"></fa-icon>
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <form class="profile-form" (ngSubmit)="saveProfile()" #profileForm="ngForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input
+              name="first_name"
+              [(ngModel)]="profile.first_name"
+              [disabled]="!isEditing"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Last Name</label>
+            <input name="last_name" [(ngModel)]="profile.last_name" [disabled]="!isEditing" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" name="dob" [(ngModel)]="profile.dob" [disabled]="!isEditing" />
+          </div>
+
+          <div class="form-group">
+            <label>Pincode *</label>
+            <input
+              name="pincode"
+              [(ngModel)]="profile.pincode"
+              [disabled]="!isEditing"
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="e.g. 400001"
+              (input)="onPincodeChange($event)"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Address Line 1 *</label>
+          <input
+            name="address1"
+            [(ngModel)]="profile.address1"
+            [disabled]="!isEditing"
+            placeholder="House no., Building, Street"
+            required
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label>Address Line 2</label>
+          <input
+            name="address2"
+            [(ngModel)]="profile.address2"
+            [disabled]="!isEditing"
+            placeholder="Landmark, Area"
+          />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>City</label>
+            <input [(ngModel)]="profile.city" name="city" readonly class="readonly" />
+          </div>
+
+          <div class="form-group">
+            <label>State</label>
+            <input [(ngModel)]="profile.state" name="state" readonly class="readonly" />
+          </div>
+        </div>
+
+        <!-- Save -->
+        <div *ngIf="isEditing" class="editing-actions saves">
+          <button class="btn save-btn" type="submit" [disabled]="profileForm.invalid">
+            <fa-icon [icon]="['fas', 'save']"></fa-icon>
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

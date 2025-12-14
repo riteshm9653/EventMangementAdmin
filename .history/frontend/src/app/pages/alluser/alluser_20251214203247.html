@@ -1,0 +1,84 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1 class="company-name">ISG</h1>
+    </div>
+
+    <div class="header-right">
+      <div class="user-profile">
+        <fa-icon [icon]="['fas', 'user-circle']" class="user-icon"></fa-icon>
+        <span class="username">{{ username }}</span>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <fa-icon [icon]="['fas', 'sign-out-alt']"></fa-icon>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    <h2>Registered Users</h2>
+
+    <!-- Table view (hidden on very small screens) -->
+    <div class="table-wrap" aria-label="Registered users table">
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th class="col-id">ID</th>
+            <th class="col-username">Username</th>
+            <th class="col-name">Name</th>
+            <th class="col-role">Role</th>
+            <th class="col-city">City</th>
+            <th class="col-state">State</th>
+            <th class="col-active">Active</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td class="col-id">{{ user.id }}</td>
+            <td class="col-username">{{ user.username }}</td>
+            <td class="col-name">{{ user.firstName }} {{ user.lastName }}</td>
+            <td class="col-role">
+              <span class="role" [class.admin]="user.role === 'ADMIN'">{{ user.role }}</span>
+            </td>
+            <td class="col-city">{{ user.city }}</td>
+            <td class="col-state">{{ user.state }}</td>
+
+            <!-- Active Toggle -->
+            <td class="col-active">
+              <label class="switch">
+                <input type="checkbox" [checked]="user.active" (change)="toggleActive(user)" />
+                <span class="slider"></span>
+              </label>
+            </td>
+
+            <!-- Actions -->
+            <td class="actions col-actions">
+              <button class="btn view" (click)="viewUser(user)">View</button>
+              <button class="btn delete" (click)="deleteUser(user.id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card list (shown on very small screens) -->
+    <div class="cards" aria-label="Registered users cards">
+      <div class="card" *ngFor="let user of users">
+        <div class="card-title">{{ user.firstName }} {{ user.lastName }}</div>
+        <div class="card-meta">@{{ user.username }}</div>
+        <div class="card-meta">Role: {{ user.role }}</div>
+        <div class="card-meta">
+          Location: {{ user.city }}{{ user.state ? ', ' + user.state : '' }}
+        </div>
+        <div class="actions" style="margin-top: 8px">
+          <button class="btn view" (click)="viewUser(user)">View</button>
+          <button class="btn delete" (click)="deleteUser(user.id)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

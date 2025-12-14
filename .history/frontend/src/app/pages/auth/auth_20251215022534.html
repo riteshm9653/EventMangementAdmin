@@ -1,0 +1,194 @@
+<div class="auth-wrapper">
+  <div class="auth-container">
+    <!-- Header -->
+    <div class="auth-header">
+      <h1>Secure Portal</h1>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-buttons">
+      <button [class.active]="mode() === 'login'" (click)="switchMode('login')" class="tab-btn">
+        Login
+      </button>
+      <button
+        [class.active]="mode() === 'register'"
+        (click)="switchMode('register')"
+        class="tab-btn"
+      >
+        Register
+      </button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form *ngIf="mode() === 'login'" (ngSubmit)="handleLogin()" class="auth-form" novalidate>
+      <div class="form-group">
+        <label>Username</label>
+        <div class="username-validation-wrapper">
+          <input
+            type="text"
+            [(ngModel)]="loginData.username"
+            name="loginname"
+            #usernameInput="ngModel"
+            required
+            placeholder="Enter your username"
+            class="form-input"
+            [class.error]="usernameInput.invalid && (usernameInput.dirty || usernameInput.touched)"
+            [readonly]="isUsernameValidated()"
+            [disabled]="isUsernameValidated()"
+          />
+          <button
+            type="button"
+            class="btn-check-username"
+            (click)="checkUsername()"
+            [disabled]="!loginData.username || loginData.username.length < 3 || isUsernameValidated()"
+            *ngIf="!isUsernameValidated()"
+          >
+            <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+            Verify
+          </button>
+        </div>
+        <small
+          class="error-text"
+          *ngIf="usernameInput.invalid && (usernameInput.dirty || usernameInput.touched)"
+        >
+          Please enter your username
+        </small>
+        <small class="success-text" *ngIf="isUsernameValidated()">
+          <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+          Username verified
+        </small>
+      </div>
+
+      <!-- CAPTCHA Section (Only after username validation) -->
+      <div class="captcha-box" *ngIf="isUsernameValidated() && !isCaptchaValidated()">
+        <div class="captcha-header">
+          <fa-icon [icon]="['fas', 'shield-alt']"></fa-icon>
+          <span>Security Verification</span>
+        </div>
+        <div class="captcha-content">
+          <img
+            *ngIf="showImage"
+            [src]="captchaImage"
+            draggable="false"
+            alt="CAPTCHA"
+            class="captcha-img"
+          />
+          <button type="button" (click)="generateCaptcha()" class="btn-refresh">
+            <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+          </button>
+        </div>
+        <input
+          type="text"
+          placeholder="Enter code"
+          [(ngModel)]="captchaInput"
+          name="captchaInput"
+          required
+          class="form-input captcha-input"
+        />
+        <button
+          type="button"
+          (click)="validateCaptcha()"
+          [disabled]="!captchaInput"
+          class="btn-verify"
+        >
+          Verify
+        </button>
+      </div>
+
+      <!-- Show success message when CAPTCHA is validated -->
+      <div class="captcha-success" *ngIf="isCaptchaValidated()">
+        <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+        <span>CAPTCHA verified successfully</span>
+      </div>
+
+      <!-- Password Field (Only after CAPTCHA) -->
+      <div class="form-group slide-in" *ngIf="isCaptchaValidated()">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showLoginPassword ? 'text' : 'password'"
+            [(ngModel)]="loginData.password"
+            name="loginPassword"
+            required
+            placeholder="Enter your password"
+            class="form-input"
+            #passwordInput="ngModel"
+            [class.error]="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched)"
+          />
+          <i
+            class="fas toggle-icon"
+            [ngClass]="showLoginPassword ? 'fa-eye-slash' : 'fa-eye'"
+            (click)="toggleLoginPassword()"
+          ></i>
+          <small
+            class="error-text"
+            *ngIf="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched)"
+          >
+            Please enter your password
+          </small>
+        </div>
+      </div>
+
+      <div class="">
+        <button
+          type="submit"
+          class="btn-login"
+          [disabled]="!isCaptchaValidated() || !loginData.username || !loginData.password"
+        >
+          <span *ngIf="!isUsernameValidated()">Verify Username First</span>
+          <span *ngIf="isUsernameValidated() && !isCaptchaValidated()">Complete CAPTCHA to Login</span>
+          <span *ngIf="isCaptchaValidated()">Sign In</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form *ngIf="mode() === 'register'" (ngSubmit)="handleRegister()" class="auth-form">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input
+          type="text"
+          [(ngModel)]="registerData.name"
+          name="regName"
+          required
+          class="form-input"
+          placeholder="Ritesh Maurya"
+        />
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          [(ngModel)]="registerData.username"
+          name="regusername"
+          required
+          class="form-input"
+          placeholder="Ritesh@123"
+        />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showRegisterPassword ? 'text' : 'password'"
+            [(ngModel)]="registerData.password"
+            name="regPassword"
+            required
+            placeholder="*******"
+            class="form-input"
+          />
+          <i
+            class="fas toggle-icon"
+            [ngClass]="showRegisterPassword ? 'fa-eye-slash' : 'fa-eye'"
+            (click)="toggleRegisterPassword()"
+          ></i>
+        </div>
+      </div>
+      <button type="submit" class="btn-login">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      <p>&copy; 2025 ISG Systems. All rights reserved.</p>
+    </div>
+  </div>
+</div>

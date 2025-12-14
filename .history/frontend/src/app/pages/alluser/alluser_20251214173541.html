@@ -1,0 +1,47 @@
+<div class="admin-container">
+  <h2>Registered Users</h2>
+
+  <table class="user-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>City</th>
+        <th>State</th>
+        <th>Active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let user of users">
+        <td>{{ user.user_id }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.first_name }} {{ user.last_name }}</td>
+        <td>
+          <span class="role" [class.admin]="user.role === 'ADMIN'">
+            {{ user.role }}
+          </span>
+        </td>
+        <td>{{ user.city }}</td>
+        <td>{{ user.state }}</td>
+
+        <!-- Active Toggle -->
+        <td>
+          <label class="switch">
+            <input type="checkbox" [checked]="user.active" (change)="toggleActive(user)" />
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <!-- Actions -->
+        <td class="actions">
+          <button class="btn view" (click)="viewUser(user)">View</button>
+          <button class="btn delete" (click)="deleteUser(user.user_id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

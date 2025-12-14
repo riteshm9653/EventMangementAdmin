@@ -1,0 +1,63 @@
+.auth-container {
+  width: 380px;
+  margin: 60px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px gray;
+}
+
+.toggle-btns {
+  display: flex;
+  margin-bottom: 20px;
+}
+:root {
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 70px;
+  --primary: #4e73df;
+  --dark: #2c3e50;
+  --light: #f8f9fa;
+  --gray: #95a5a6;
+  --transition: all 0.35s ease;
+}
+.toggle-btns button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  cursor: pointer;
+  background: #ddd;
+}
+
+.toggle-btns .active {
+  background: royalblue;
+  color: white;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #777;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: royalblue;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.captcha-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.captcha-box img {
+  width: 140px;
+  height: 40px;
+  border: 1px solid black;
+}

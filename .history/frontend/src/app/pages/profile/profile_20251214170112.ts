@@ -1,0 +1,204 @@
+import { Component, OnInit } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { ToastrService } from "ngx-toastr";
+import { FormsModule } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+import {
+  FontAwesomeModule,
+  FaIconLibrary,
+} from "@fortawesome/angular-fontawesome";
+import {
+  faUserCircle,
+  faSignOutAlt,
+  faEdit,
+  faTimes,
+  faSave,
+} from "@fortawesome/free-solid-svg-icons";
+
+interface ProfileData {
+  id?: number;
+  userId?: number;
+  username?: string;
+  first_name: string;
+  last_name: string;
+  dob: string;
+  address1: string;
+  address2: string;
+  pincode: string;
+  city: string;
+  state: string;
+  role?: string;
+  active?: boolean;
+}
+
+interface PincodeResponse {
+  city: string;
+  state: string;
+}
+
+@Component({
+  selector: "app-profile",
+  standalone: true,
+  imports: [CommonModule, FormsModule, FontAwesomeModule],
+  templateUrl: "./profile.html",
+  styleUrls: ["./profile.css"],
+})
+export class Profile implements OnInit {
+  username: string | null = null;
+  role: string | null = null;
+  isEditing = false;
+  originalProfile!: ProfileData;
+
+  profile: ProfileData = {
+    first_name: "",
+    last_name: "",
+    dob: "",
+    address1: "",
+    address2: "",
+    pincode: "",
+    city: "",
+    state: "",
+  };
+
+  constructor(
+    private http: HttpClient,
+    private toastr: ToastrService,
+    library: FaIconLibrary
+  ) {
+    // Register required icons once for this component
+    library.addIcons(faUserCircle, faSignOutAlt, faEdit, faTimes, faSave);
+  }
+
+  ngOnInit(): void {
+    this.username = localStorage.getItem("username");
+    this.role = localStorage.getItem("role");
+    this.setNameFromUsername();
+    this.fetchProfile();
+  }
+
+  setNameFromUsername() {
+    if (this.username) {
+      const parts = this.username.trim().split(" ");
+      this.profile.first_name = parts[0] || "";
+      this.profile.last_name = parts.slice(1).join(" ") || "";
+    }
+  }
+
+  fetchProfile() {
+    this.http
+      .get<ProfileData>(
+        `http://localhost:9090/api/usersinfo?username=${this.username}`
+      )
+      .subscribe({
+        next: (data) => {
+          if (data) {
+            this.profile = { ...data };
+            if (!this.profile.first_name && this.username) {
+              this.setNameFromUsername();
+            }
+          }
+        },
+        error: () => this.toastr.error("Failed to load profile", "Error"),
+      });
+  }
+
+  enableEdit() {
+    this.isEditing = true;
+    this.originalProfile = { ...this.profile };
+  }
+
+  cancelEdit() {
+    this.profile = { ...this.originalProfile };
+    this.isEditing = false;
+  }
+
+  onPincodeChange(event: any) {
+    let pincode = event.target.value.replace(/\D/g, "").slice(0, 6);
+    event.target.value = pincode;
+    this.profile.pincode = pincode;
+
+    if (pincode.length === 6) {
+      this.fetchCityState(pincode);
+    } else {
+      this.profile.city = "";
+      this.profile.state = "";
+    }
+  }
+
+  fetchCityState(pincode: string) {
+    // Call the external postal pincode API directly from frontend
+    // Removed backend proxy logic
+    const externalApiUrl = `https://api.postalpincode.in/pincode/${pincode}`;
+
+    this.http.get<any[]>(externalApiUrl).subscribe({
+      next: (response): any => {
+        if (response && response.length > 0) {
+          const data = response[0];
+          if (
+            data.Status === "Success" &&
+            data.PostOffice &&
+            data.PostOffice.length > 0
+          ) {
+            const office = data.PostOffice[0];
+            this.profile.city = office.District || "";
+            this.profile.state = office.State || "";
+            this.toastr.success("City & State auto-filled from pincode");
+          } else {
+            this.toastr.warning("Pincode not found. Please enter manually.");
+            this.profile.city = "";
+            this.profile.state = "";
+          }
+        }
+      },
+      error: () => {
+        this.toastr.error(
+          "Unable to fetch pincode data. Please enter city & state manually."
+        );
+        this.profile.city = "";
+        this.profile.state = "";
+      },
+    });
+  }
+
+  saveProfile() {
+    if (
+      !this.profile.first_name ||
+      !this.profile.address1 ||
+      !this.profile.pincode
+    ) {
+      this.toastr.error("Please fill all required fields");
+      return;
+    }
+
+    // Add username and role to profile before saving
+    this.profile.username = this.username || "";
+    this.profile.role = this.role || "USER";
+    this.profile.active = true;
+
+    const request = this.profile.id
+      ? this.http.put(
+          `http://localhost:9090/api/usersinfo/${this.profile.id}`,
+          this.profile
+        )
+      : this.http.post("http://localhost:9090/api/usersinfo", this.profile);
+
+    request.subscribe({
+      next: () => {
+        this.isEditing = false;
+        this.toastr.success("Profile updated successfully!");
+        this.fetchProfile();
+      },
+      error: (err) => {
+        this.toastr.error(
+          "Failed to save profile: " + (err.error?.message || err.message)
+        );
+      },
+    });
+  }
+
+  logout() {
+    localStorage.clear();
+    // Navigate to login if using router
+    // this.router.navigate(['/login']);
+  }
+}

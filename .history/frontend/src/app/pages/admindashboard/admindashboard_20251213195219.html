@@ -1,0 +1,60 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1 class="company-name">ISG</h1>
+    </div>
+
+    <div class="header-right">
+      <div class="user-profile">
+        <i class="fas fa-user-circle"></i>
+        <span class="username">{{ username }}</span>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Layout with Side Panel -->
+  <div class="dashboard-layout">
+    <!-- Main Content -->
+    <main class="dashboard-content">
+      <!-- Dashboard Section -->
+      <div *ngIf="activeSection === 'dashboard'" class="welcome-section">
+        <h2>Welcome, {{ username }}!</h2>
+        <p>You have successfully logged in to the ISG Admin Dashboard.</p>
+      </div>
+
+      <!-- Users Section -->
+      <div *ngIf="activeSection === 'users'" class="users-section">
+        <h2>All Registered Users</h2>
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Pincode</th>
+              <th>City</th>
+              <th>State</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>{{ user.id }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.username }}</td>
+              <td>{{ user.role }}</td>
+              <td>{{ user.pincode }}</td>
+              <td>{{ user.city }}</td>
+              <td>{{ user.state }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>

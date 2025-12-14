@@ -1,0 +1,50 @@
+import { Component, OnInit } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
+@Component({
+  selector: "app-alluser",
+  imports: [CommonModule, FormsModule],
+  templateUrl: "./alluser.html",
+  styleUrl: "./alluser.css",
+})
+export class Alluser implements OnInit {
+  users: any[] = [];
+  constructor(private http: HttpClient) {}
+
+  ngOnInit() {
+    this.loadUsers();
+  }
+
+  logout() {
+    localStorage.removeItem("username");
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("role");
+    this.router.navigate(["/auth"]);
+  }
+
+  loadUsers() {
+    this.http.get<any[]>("http://localhost:9090/api/admin/users").subscribe({
+      next: (data) => (this.users = data),
+      error: (err) => console.error("Error loading users", err),
+    });
+  }
+
+  // Toggle active status locally (no backend integration yet)
+  toggleActive(user: any) {
+    user.active = !user.active;
+  }
+
+  // Simple view: alert or console the user details (frontend-only)
+  viewUser(user: any) {
+    console.table(user);
+    alert(
+      `User: ${user.first_name} ${user.last_name}\nUsername: ${user.username}\nRole: ${user.role}`
+    );
+  }
+
+  // Delete in UI only: remove from local array (no backend call)
+  deleteUser(userId: any) {
+    this.users = this.users.filter((u) => u.user_id !== userId);
+  }
+}

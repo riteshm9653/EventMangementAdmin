@@ -1,0 +1,50 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed">
+  <!-- Header: Logo + Toggle -->
+  <div class="sidebar-header">
+    <div class="logo">
+      <h2 [class.hidden]="isCollapsed">ISG</h2>
+    </div>
+    <button class="toggle-btn" (click)="toggleSidebar()" title="Toggle Menu">
+      <i class="fa-solid" [ngClass]="isCollapsed ? 'fa-bars-staggered' : 'fa-xmark'"></i>
+    </button>
+  </div>
+
+  <!-- User Info -->
+  <div class="user-info">
+    <div class="avatar">
+      <i class="fa-solid fa-circle-user"></i>
+      <span class="avatars" [class.hidden]="!isCollapsed">{{
+        username.charAt(0).toUpperCase()
+      }}</span>
+    </div>
+    <div class="user-details" [class.hidden]="isCollapsed">
+      <h4 class="username">{{ username }}</h4>
+      <p><i class="fa-solid fa-building"></i> ISG Member || </p>
+      <span class="status online"> <i class="fa-solid fa-circle"></i> Online </span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of menuItems">
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: false }"
+        >
+          <i class="fa-solid {{ item.icon }}"></i>
+          <span class="menu-text" [class.hidden]="isCollapsed">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Logout -->
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span class="menu-text" [class.hidden]="isCollapsed">Logout</span>
+    </button>
+  </div>
+</aside>
