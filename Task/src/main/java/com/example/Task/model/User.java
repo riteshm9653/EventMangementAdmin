@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -43,7 +44,9 @@ public class User {
     @Builder.Default
     private boolean active = true;
 
-    @PrePersist
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     @PreUpdate
     private void normalize() {
         if (name != null) {
@@ -55,5 +58,15 @@ public class User {
         if (role == null || role.isBlank()) {
             role = ROLE_USER;
         }
+    }
+
+    @PrePersist
+    private void onCreate() {
+        // Set registration timestamp only when inserting new row
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        // Also normalize on create
+        normalize();
     }
 }

@@ -2,10 +2,12 @@ package com.example.Task.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 @Entity
 @Table(name = "user_profile")
@@ -35,11 +37,25 @@ public class UserProfile {
   @Column(name = "first_name", nullable = false, length = 50)
   private String firstName;
 
+  @Column(name = "middle_name", length = 50)
+  private String middleName;
+
   @Column(name = "last_name", length = 50)
   private String lastName;
 
   @Column(name = "dob")
   private LocalDate dob;
+
+  @Column(name = "gender", length = 10)
+  private String gender;
+
+  @Pattern(regexp = "^[0-9]{10}$", message = "Mobile number must be exactly 10 digits")
+  @Column(name = "mobile_no", length = 10)
+  private String mobileNo;
+
+  @Builder.Default
+  @Column(name = "country_code", length = 5)
+  private String countryCode = "+91";
 
   @Column(name = "pincode", length = 6)
   private String pincode;
@@ -73,6 +89,9 @@ public class UserProfile {
     if (firstName != null) {
       firstName = firstName.trim();
     }
+    if (middleName != null) {
+      middleName = middleName.trim();
+    }
     if (lastName != null) {
       lastName = lastName.trim();
     }
@@ -82,5 +101,21 @@ public class UserProfile {
     if (active == null) {
       active = true;
     }
+    if (countryCode == null || countryCode.isBlank()) {
+      countryCode = "+91";
+    }
+  }
+
+  @Transient
+  public Integer getAge() {
+    if (dob == null) {
+      return null;
+    }
+    return Period.between(dob, LocalDate.now()).getYears();
+  }
+
+  public boolean isAgeValid() {
+    Integer age = getAge();
+    return age != null && age >= 15;
   }
 }

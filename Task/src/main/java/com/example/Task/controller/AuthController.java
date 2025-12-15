@@ -78,7 +78,7 @@ public class AuthController {
             if (!user.isActive()) {
                 System.out.println("User " + user.getUsername() + " is inactive. Rejecting login.");
                 return new LoginResponse(false,
-                        "Your account is inactive. Please contact the administrator to activate your account.",
+                        "Your account is inactive. Please contact the admini to activate your account.",
                         null, null, null, null);
             }
 
